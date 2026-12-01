@@ -1,4 +1,5 @@
 // Keep the root Rolldown override in package.json aligned with Vite's declared ~1.1.x range.
+// Keep the direct Router versions in package.json aligned with the React Start dependency set.
 // Forcing an out-of-range Rolldown version can break Vite's native build integration.
 // @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
 // or the app will break with duplicate plugins:
