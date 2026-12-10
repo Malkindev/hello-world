@@ -128,6 +128,7 @@ function OrderPage() {
             <div>{order.customer.address}</div>
             <div>{order.customer.location}</div>
             <div className="mt-2">Payment: {order.paymentMethod}</div>
+            <div className="mt-2"><div className="text-foreground">M-Pesa confirmation message</div><p className="mt-1 whitespace-pre-wrap break-words">{order.mpesaConfirmationMessage || "No confirmation message was provided."}</p></div>
           </div>
         </section>
 
