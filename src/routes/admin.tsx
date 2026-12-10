@@ -87,7 +87,7 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
       return;
     }
     const normalized = pochiNumber.trim();
-    if (!/^[+0-9 ()-]{9,20}$/.test(normalized) || normalized.replace(/\\D/g, "").length < 9) {
+    if (!/^[+0-9 ()-]{9,20}$/.test(normalized) || normalized.replace(/\D/g, "").length < 9) {
       toast.error("Enter a valid M-Pesa Pochi phone number.");
       return;
     }
