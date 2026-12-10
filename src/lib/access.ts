@@ -1,8 +1,7 @@
 import type { User } from "@supabase/supabase-js";
 
 export function getConfiguredAdminEmail(): string {
-  const value = import.meta.env.VITE_ADMIN_EMAIL;
-  return typeof value === "string" ? value.trim().toLowerCase() : "";
+  return "marketrisedigital254@gmail.com";
 }
 
 export function isAdminUser(user: Pick<User, "email"> | null | undefined): boolean {

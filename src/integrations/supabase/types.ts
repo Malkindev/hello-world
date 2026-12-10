@@ -57,6 +57,7 @@ export type Database = {
           customer_location: string
           customer_address: string
           payment_method: string
+          mpesa_confirmation_message: string
           history: Json
         }
         Insert: {
@@ -74,6 +75,7 @@ export type Database = {
           customer_location: string
           customer_address: string
           payment_method: string
+          mpesa_confirmation_message?: string
           history?: Json
         }
         Update: {
@@ -91,8 +93,15 @@ export type Database = {
           customer_location?: string
           customer_address?: string
           payment_method?: string
+          mpesa_confirmation_message?: string
           history?: Json
         }
+        Relationships: []
+      }
+      payment_settings: {
+        Row: { id: string; pochi_number: string; updated_at: string }
+        Insert: { id?: string; pochi_number: string; updated_at?: string }
+        Update: { id?: string; pochi_number?: string; updated_at?: string }
         Relationships: []
       }
       products: {

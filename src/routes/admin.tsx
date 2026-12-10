@@ -42,6 +42,7 @@ const TABS = [
   ["enquiries", "Enquiries"],
   ["sell", "Sell submissions"],
   ["brands", "Brands"],
+  ["payment-settings", "Payment Settings"],
 ] as const;
 
 type Tab = (typeof TABS)[number][0];
@@ -70,7 +71,36 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
     void refreshOrders();
   }, [refreshOrders]);
 
+  useEffect(() => {
+    void (async () => {
+      const { data, error } = await supabase.from("payment_settings").select("pochi_number").eq("id", "default").maybeSingle();
+      if (error) { toast.error("Could not load payment settings: " + error.message); return; }
+      if (data?.pochi_number) setPochiNumber(data.pochi_number);
+    })();
+  }, []);
+
+  const savePaymentSettings = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || authData.user?.email?.toLowerCase() !== "marketrisedigital254@gmail.com") {
+      toast.error("Only the authorized administrator can update payment settings.");
+      return;
+    }
+    const normalized = pochiNumber.trim();
+    if (!/^[+0-9 ()-]{9,20}$/.test(normalized) || normalized.replace(/\D/g, "").length < 9) {
+      toast.error("Enter a valid M-Pesa Pochi phone number.");
+      return;
+    }
+    setSavingPaymentSettings(true);
+    const { error } = await supabase.from("payment_settings").upsert({ id: "default", pochi_number: normalized, updated_at: new Date().toISOString() });
+    setSavingPaymentSettings(false);
+    if (error) { toast.error("Could not save payment settings: " + error.message); return; }
+    toast.success("M-Pesa Pochi number updated successfully.");
+  };
+
   const [tab, setTab] = useState<Tab>("overview");
+  const [pochiNumber, setPochiNumber] = useState("0141 396259");
+  const [savingPaymentSettings, setSavingPaymentSettings] = useState(false);
   const [brand, setBrand] = useState("");
   const [newProductImages, setNewProductImages] = useState<string[]>([]);
   const [newProductImageFiles, setNewProductImageFiles] = useState<File[]>([]);
@@ -741,6 +771,8 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
                   <div className="font-mono text-xs text-electric">{order.id}</div>
                   <div className="mt-1 font-display font-semibold text-foreground">{order.customer.name}</div>
                   <div className="text-xs text-steel">{order.customer.phone} · {order.customer.location}</div>
+                  <div className="mt-2 text-xs text-steel">Payment: {order.paymentMethod}</div>
+                  <div className="mt-2 max-w-2xl rounded-xl bg-panel/50 p-3 text-xs"><div className="font-semibold text-foreground">M-Pesa confirmation message</div><p className="mt-1 whitespace-pre-wrap break-words text-steel">{order.mpesaConfirmationMessage || "No confirmation message provided."}</p></div>
                 </div>
                 <div className="text-right">
                   <div className="font-display font-bold text-foreground">{ksh(order.total)}</div>
@@ -752,6 +784,20 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
             </div>
           ))}
         </div>
+      )}
+
+      {tab === "payment-settings" && (
+        <form onSubmit={savePaymentSettings} className="glass max-w-2xl rounded-3xl p-6">
+          <div className="label-mono mb-2">Payment Settings</div>
+          <p className="mb-5 text-sm text-steel">Manage the M-Pesa Pochi number shown to every customer at checkout. Changes are saved to the shared database and take effect without a redeployment.</p>
+          <label className="block">
+            <span className="mb-1.5 block text-xs text-steel">M-Pesa Pochi phone number</span>
+            <input className="field" value={pochiNumber} onChange={(e) => setPochiNumber(e.target.value)} placeholder="0141 396259" required />
+          </label>
+          <button type="submit" disabled={savingPaymentSettings} className="btn-electric mt-4 px-5 py-2.5 text-sm">
+            <Save className="size-4" /> {savingPaymentSettings ? "Saving..." : "Save payment settings"}
+          </button>
+        </form>
       )}
 
       {tab === "enquiries" && (
