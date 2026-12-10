@@ -40,7 +40,6 @@ function CheckoutPage() {
     phone: user.phone,
     email: user.email,
     address: addresses[0]?.address ?? "",
-    payment: "M-Pesa Pochi",
     mpesaConfirmationMessage: "",
   });
   const [submitting, setSubmitting] = useState(false);
