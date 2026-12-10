@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import { ksh, orderNumber } from "@/lib/format";
 import { Page, PageTitle, Empty } from "@/components/site/Page";
-import { DELIVERY_ZONES, PAYMENT_METHODS } from "@/lib/config";
+import { DELIVERY_ZONES } from "@/lib/config";
+import { supabase } from "@/integrations/supabase/client";
 import { getZoneId, setZoneId, zoneById, type ZoneId } from "@/lib/delivery";
 
 export const Route = createFileRoute("/checkout")({
@@ -39,9 +40,19 @@ function CheckoutPage() {
     phone: user.phone,
     email: user.email,
     address: addresses[0]?.address ?? "",
-    payment: PAYMENT_METHODS[0].label,
+    payment: "M-Pesa Pochi",
+    mpesaConfirmationMessage: "",
   });
   const [submitting, setSubmitting] = useState(false);
+  const [pochiNumber, setPochiNumber] = useState("0141 396259");
+
+  useEffect(() => {
+    let active = true;
+    void supabase.from("payment_settings").select("pochi_number").eq("id", "default").maybeSingle().then(({ data, error }) => {
+      if (active && !error && data?.pochi_number) setPochiNumber(data.pochi_number);
+    });
+    return () => { active = false; };
+  }, []);
 
   const lines = useMemo(
     () =>
@@ -73,9 +84,8 @@ function CheckoutPage() {
       toast.error("Please fill in your name, phone number and delivery address.");
       return;
     }
-    const allowedPayments = PAYMENT_METHODS.map((method) => method.label);
-    if (!allowedPayments.includes(form.payment as (typeof allowedPayments)[number])) {
-      toast.error("Please choose a valid payment method.");
+    if (!form.mpesaConfirmationMessage.trim()) {
+      toast.error("Paste your M-Pesa confirmation message before placing the order.");
       return;
     }
     setSubmitting(true);
@@ -100,7 +110,8 @@ function CheckoutPage() {
             location: zoneById(zone).label,
             address: form.address,
           },
-          paymentMethod: form.payment,
+          paymentMethod: "M-Pesa Pochi",
+          mpesaConfirmationMessage: form.mpesaConfirmationMessage.trim(),
         },
         id,
       );
@@ -213,29 +224,20 @@ function CheckoutPage() {
 
           <section className="glass rounded-3xl p-6">
             <div className="label-mono mb-4">Payment method</div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {PAYMENT_METHODS.map((m) => (
-                <label
-                  key={m.id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
-                    form.payment === m.label
-                      ? "border-electric bg-electric/5"
-                      : "border-hair hover:border-steel/40"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    className="mt-1 accent-electric"
-                    checked={form.payment === m.label}
-                    onChange={() => set("payment", m.label)}
-                  />
-                  <span>
-                    <span className="block text-sm font-medium text-foreground">{m.label}</span>
-                    <span className="block text-xs text-steel">{m.hint}</span>
-                  </span>
-                </label>
-              ))}
+            <div className="rounded-2xl border border-electric/30 bg-electric/5 p-4">
+              <div className="text-sm font-semibold text-foreground">M-Pesa Pochi</div>
+              <p className="mt-1 text-xs text-steel">Pay your order total to this M-Pesa Pochi number before placing your order.</p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono text-xl font-bold tracking-wide text-foreground">{pochiNumber}</span>
+                <button type="button" className="btn-ghost px-4 py-2 text-xs" onClick={() => {
+                  void navigator.clipboard.writeText(pochiNumber).then(() => toast.success("Pochi number copied.")).catch(() => toast.error("Could not copy the number."));
+                }}>Copy</button>
+              </div>
+              <p className="mt-3 text-xs text-steel">After paying, paste the M-Pesa transaction confirmation below. Your order will be recorded with this message for verification.</p>
+              <label className="mt-4 block">
+                <span className="mb-1.5 block text-xs text-steel">M-Pesa confirmation message</span>
+                <textarea className="field min-h-28" value={form.mpesaConfirmationMessage} onChange={(e) => set("mpesaConfirmationMessage", e.target.value)} placeholder="Paste the M-Pesa confirmation message here after payment" required />
+              </label>
             </div>
           </section>
         </div>
