@@ -30,9 +30,7 @@ export const DELIVERY_ZONES = [
 ] as const;
 
 export const PAYMENT_METHODS = [
-  { id: "mpesa", label: "M-Pesa (Lipa na M-Pesa)", hint: "Pay on confirmation" },
-  { id: "card", label: "Card payment", hint: "Coming soon" },
-  { id: "bank", label: "Bank transfer", hint: "Details sent on confirmation" },
+  { id: "mpesa-pochi", label: "M-Pesa Pochi", hint: "Pay to the displayed Pochi number and submit your confirmation message" },
 ] as const;
 
 export const ORDER_STATUSES = [
