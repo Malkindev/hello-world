@@ -41,6 +41,7 @@ export interface Order {
   total: number;
   customer: { name: string; phone: string; email: string; location: string; address: string };
   paymentMethod: string;
+  mpesaConfirmationMessage: string;
   history: { status: OrderStatus; at: string }[];
 }
 
@@ -311,6 +312,7 @@ const rowToOrder = (row: OrderRow): Order => ({
     address: row.customer_address,
   },
   paymentMethod: row.payment_method,
+  mpesaConfirmationMessage: row.mpesa_confirmation_message ?? "",
   history: asOrderHistory(row.history),
 });
 
@@ -329,6 +331,7 @@ const orderToRow = (order: Order, customerUserId: string | null): OrderInsert =>
   customer_location: order.customer.location,
   customer_address: order.customer.address,
   payment_method: order.paymentMethod,
+  mpesa_confirmation_message: order.mpesaConfirmationMessage,
   history: order.history,
 });
 
