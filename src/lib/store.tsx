@@ -147,7 +147,8 @@ const demoOrder = (): Order => ({
     location: "Nairobi & environs",
     address: "Westlands, Nairobi",
   },
-  paymentMethod: "M-Pesa (Lipa na M-Pesa)",
+  paymentMethod: "M-Pesa Pochi",
+  mpesaConfirmationMessage: "",
   history: [
     { status: "Order Received", at: "2026-09-16T09:30:00.000Z" },
     { status: "Confirmed", at: "2026-09-16T10:05:00.000Z" },
